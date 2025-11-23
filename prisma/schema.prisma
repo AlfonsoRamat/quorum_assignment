@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int               @id @default(autoincrement())
+  email       String            @unique
+  name        String
+  password    String
+  roles       UserRoles[]
+  permissions UserPermissions[]
+
+  @@map("user")
+}
+
+model Role {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  user        UserRoles[]
+  permissions RolesPermissions[]
+
+  @@map("role")
+}
+
+model Permission {
+  id    Int               @id @default(autoincrement())
+  name  String            @unique
+  users UserPermissions[]
+  roles RolesPermissions[]
+
+  @@map("permission")
+}
+
+model UserRoles {
+  user       User     @relation(fields: [userId], references: [id])
+  userId     Int
+  role       Role     @relation(fields: [roleId], references: [id])
+  roleId     Int
+  assignedAt DateTime @default(now())
+
+  @@id([userId, roleId])
+  @@map("user_role")
+}
+
+model UserPermissions {
+  user         User       @relation(fields: [userId], references: [id])
+  userId       Int
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  permissionId Int
+  assignedAt   DateTime   @default(now())
+
+  @@id([userId, permissionId])
+  @@map("user_permission")
+}
+
+model RolesPermissions {
+  role         Role       @relation(fields: [roleId], references: [id])
+  roleId       Int
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  permissionId Int
+  assignedAt   DateTime   @default(now())
+
+  @@id([roleId, permissionId])
+  @@map("role_permission")
+}
